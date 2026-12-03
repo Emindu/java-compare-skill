@@ -1,18 +1,23 @@
 #!/usr/bin/env python3
 """Compare two JAR files locally and produce an interactive HTML report plus a Markdown report.
 
-  python3 -I compare_jars.py compare OLD.jar NEW.jar --out DIR [--cfr cfr.jar]
-  python3 -I compare_jars.py render DIR [--summary summary.json]
+  python -I compare_jars.py fetch-cfr                       # once: download + verify CFR
+  python -I compare_jars.py compare OLD.jar NEW.jar --out DIR [--cfr PATH | --no-cfr]
+  python -I compare_jars.py render DIR [--summary summary.json]
+  python -I compare_jars.py open DIR                        # open report.html in the browser
+
+Works on Windows, macOS and Linux (Python 3.9+, JDK on PATH).
 
 `compare` writes DIR/report.json (all data incl. decompiled sources), DIR/report.html
 (self-contained viewer) and DIR/report.md. `render` rebuilds the HTML and Markdown from
 report.json, merging in summary.json: {"verdict": "SAFE TO SHIP|REVIEW NEEDED|BREAKING",
 "reason": "...", "summary": "...", "notable": ["..."]}.
 
-The script makes no network calls. The HTML carries a Content-Security-Policy that blocks
+`compare` and `render` make no network calls; only `fetch-cfr` downloads the CFR decompiler
+from its official GitHub release and verifies a pinned SHA-256. The HTML carries a Content-Security-Policy that blocks
 every network request, so opening it cannot send anything anywhere.
 """
-import argparse, datetime, difflib, hashlib, html, io, json, os, re, shutil, subprocess, sys, tempfile, zipfile
+import argparse, datetime, difflib, hashlib, html, io, json, os, re, shutil, subprocess, sys, tempfile, urllib.request, zipfile
 from concurrent.futures import ThreadPoolExecutor
 
 MAX_ENTRY = 200 * 1024 * 1024       # zip-bomb guards
@@ -24,6 +29,10 @@ TEXT_EXT = (".properties", ".xml", ".txt", ".json", ".yml", ".yaml", ".mf", ".sq
             ".css", ".js", ".md", ".csv", ".factories", ".imports", ".list", ".java", ".kt", ".groovy",
             ".sh", ".bat", ".cfg", ".ini", ".toml", ".xsd", ".wsdl", ".dtd", ".ftl", ".vm", ".tld")
 JAVA_VERSIONS = {45: "1.1", 46: "1.2", 47: "1.3", 48: "1.4", 49: "5", 50: "6", 51: "7", 52: "8"}
+CFR_URL = "https://github.com/leibnitz27/cfr/releases/download/0.152/cfr-0.152.jar"
+CFR_SHA256 = "f686e8f3ded377d7bc87d216a90e9e9512df4156e75b06c655a16648ae8765b2"
+BATCH = 120                         # files per javap/CFR call; keeps Windows command lines < 32K chars
+UTF8_JVM = ["-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8", "-Dsun.stdout.encoding=UTF-8"]
 VER_RE = re.compile(r"-\d[\w.+-]*?(?=\.(?:jar|war|ear|zip)$)", re.I)
 
 
@@ -108,7 +117,15 @@ def dotted(rel):
 
 # ---------------------------------------------------------------- javap / cfr
 def run(cmd, **kw):
-    return subprocess.run(cmd, capture_output=True, text=True, errors="replace", **kw)
+    return subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", **kw)
+
+
+def tool(name):
+    """Full path of a JDK tool, with a clear error if it's missing (javap needs a JDK, not just a JRE)."""
+    found = shutil.which(name)
+    if not found:
+        sys.exit(f"'{name}' was not found on PATH. Install a JDK (e.g. Temurin 17+) and make sure its bin folder is on PATH.")
+    return found
 
 
 def javap_batch(flags, files):
@@ -116,17 +133,17 @@ def javap_batch(flags, files):
     res = {}
 
     def chunk(fs):
-        out = run(["javap"] + flags + fs).stdout
+        out = run([JAVAP] + [f"-J{o}" for o in UTF8_JVM] + flags + fs).stdout
         blocks, cur = [], []
         for line in out.splitlines():
             cur.append(line)
             if line == "}":
                 blocks.append("\n".join(cur)); cur = []
         if len(blocks) != len(fs):  # something failed: fall back to one call per file
-            return {f: run(["javap"] + flags + [f]).stdout for f in fs}
+            return {f: run([JAVAP] + [f"-J{o}" for o in UTF8_JVM] + flags + [f]).stdout for f in fs}
         return dict(zip(fs, blocks))
 
-    chunks = [files[i:i + 150] for i in range(0, len(files), 150)]
+    chunks = [files[i:i + BATCH] for i in range(0, len(files), BATCH)]
     with ThreadPoolExecutor(4) as ex:
         for d in ex.map(chunk, chunks):
             res.update(d)
@@ -162,8 +179,8 @@ def supertypes(h):
 
 
 def cfr_batch(cfr, files, outdir):
-    for i in range(0, len(files), 400):
-        run(["java", "-jar", cfr] + files[i:i + 400] +
+    for i in range(0, len(files), BATCH):
+        run([JAVA] + UTF8_JVM + ["-jar", cfr] + files[i:i + BATCH] +
             ["--outputdir", outdir, "--silent", "true", "--comments", "false", "--showversion", "false"], timeout=1800)
 
 
@@ -225,7 +242,18 @@ def maven_coords(entries):
 
 # ---------------------------------------------------------------- compare
 def compare(a):
-    raw = {k: open(p, "rb").read() for k, p in (("old", a.old), ("new", a.new))}
+    global JAVA, JAVAP
+    JAVAP = tool("javap")
+    cfr = None if a.no_cfr else (a.cfr or (default_cfr() if os.path.exists(default_cfr()) else None))
+    if cfr:
+        JAVA = tool("java")
+        if not os.path.isfile(cfr):
+            sys.exit(f"CFR jar not found: {cfr}. Run 'fetch-cfr' or pass --no-cfr.")
+    a.cfr = cfr
+    raw = {}
+    for k, p in (("old", a.old), ("new", a.new)):
+        with open(p, "rb") as f:
+            raw[k] = f.read()
     REAL = {"old": {}, "new": {}}
     E = {k: read_jar(v, real=REAL[k]) for k, v in raw.items()}
     work = tempfile.mkdtemp(prefix="jarcmp-")
@@ -250,7 +278,8 @@ def compare(a):
                 for p in members[side].get(g, []):
                     dst = os.path.join(work, side, "cls", sha(p.encode())[:16] + ".class")
                     os.makedirs(os.path.dirname(dst), exist_ok=True)
-                    open(dst, "wb").write(E[side][p])
+                    with open(dst, "wb") as fh:
+                        fh.write(E[side][p])
                     fpath[side][p] = dst
 
         # bytecode comparison for changed class files, API for changed/removed/added
@@ -325,7 +354,7 @@ def compare(a):
                         if g["key"][0] == container:
                             f = os.path.join(out, g["key"][1] + ".java")
                             if os.path.exists(f):
-                                src[side][g["key"]] = clean_src(open(f, errors="replace").read())
+                                src[side][g["key"]] = clean_src(open(f, encoding="utf-8", errors="replace").read())
             for g in todo:  # fallback: disassembly when CFR is absent or failed
                 if g["key"] not in src[side]:
                     files = [fpath[side][p] for p in sorted(g["old_members"] if side == "old" else g["new_members"])]
@@ -413,12 +442,22 @@ def compare(a):
             "analysis": None,
         }
         os.makedirs(a.out, exist_ok=True)
-        json.dump(report, open(os.path.join(a.out, "report.json"), "w"))
+        write_text(os.path.join(a.out, "report.json"), json.dumps(report))
         write_outputs(a.out, report)
         print(json.dumps(report["counts"], indent=2))
         print("Wrote", os.path.join(a.out, "report.html"), "and report.md")
     finally:
         shutil.rmtree(work, ignore_errors=True)
+
+
+def write_text(path, text):
+    with open(path, "w", encoding="utf-8", newline="\n") as f:
+        f.write(text)
+
+
+def read_text(path):
+    with open(path, encoding="utf-8-sig") as f:  # -sig: tolerate a BOM from Windows editors
+        return f.read()
 
 
 def risk(r):
@@ -428,22 +467,27 @@ def risk(r):
 
 # ---------------------------------------------------------------- outputs
 def write_outputs(out, r):
-    open(os.path.join(out, "report.md"), "w").write(render_md(r))
+    write_text(os.path.join(out, "report.md"), render_md(r))
     data = json.dumps(r, separators=(",", ":")).replace("<", "\\u003c")  # safe inside <script>
     title = html.escape(f"JAR Compare · {r['old']['file']} → {r['new']['file']}")
     page = HTML.replace("__TITLE__", title).replace("__DATA__", data)
-    open(os.path.join(out, "report.html"), "w").write(page)
+    write_text(os.path.join(out, "report.html"), page)
 
 
 def render_cmd(a):
-    r = json.load(open(os.path.join(a.dir, "report.json")))
+    r = json.loads(read_text(os.path.join(a.dir, "report.json")))
     if a.summary:
-        s = json.load(open(a.summary))
+        text = read_text(a.summary)
+        try:
+            s = json.loads(text)
+        except json.JSONDecodeError:
+            # common slip: a lone backslash (e.g. a Windows path or "A\B") inside a string
+            s = json.loads(re.sub(r'\\(?![\\/"bfnrtu])', r"\\\\", text))
         if s.get("verdict") not in ("SAFE TO SHIP", "REVIEW NEEDED", "BREAKING"):
             sys.exit("summary.json: verdict must be SAFE TO SHIP, REVIEW NEEDED or BREAKING")
         r["analysis"] = {"verdict": s["verdict"], "reason": s.get("reason", ""), "summary": s.get("summary", ""),
                          "notable": s.get("notable", [])}
-        json.dump(r, open(os.path.join(a.dir, "report.json"), "w"))
+        write_text(os.path.join(a.dir, "report.json"), json.dumps(r))
     write_outputs(a.dir, r)
     print("Rendered", os.path.join(a.dir, "report.html"))
 
@@ -762,14 +806,78 @@ if(an)tab('report');
 """
 
 
+JAVA = JAVAP = None
+
+
+def open_cmd(a):
+    """Open report.html in the default browser (Windows, macOS, Linux)."""
+    import pathlib, webbrowser
+    path = pathlib.Path(a.dir)
+    if path.is_dir():
+        path = path / "report.html"
+    if not path.is_file():
+        sys.exit(f"Report not found: {path}")
+    path = path.resolve()
+    try:
+        if sys.platform.startswith("win"):
+            os.startfile(str(path))  # noqa: S606 - opens with the user's default handler
+            ok = True
+        else:
+            ok = webbrowser.open(path.as_uri())
+    except OSError:
+        ok = False
+    if not ok:
+        sys.exit(f"Could not open a browser here. Open this file manually: {path}")
+    print("Opened", path)
+
+
+def default_cfr():
+    base = os.environ.get("JARCMP_CACHE") or os.path.join(os.path.expanduser("~"), ".cache", "jar-compare")
+    return os.path.join(base, "cfr-0.152.jar")
+
+
+def fetch_cfr(a):
+    dst = a.dest or default_cfr()
+    if os.path.isfile(dst):
+        with open(dst, "rb") as f:
+            if sha(f.read()) == CFR_SHA256:
+                print(dst)
+                return
+    os.makedirs(os.path.dirname(os.path.abspath(dst)), exist_ok=True)
+    try:
+        with urllib.request.urlopen(CFR_URL, timeout=90) as resp:
+            data = resp.read()
+    except Exception as e:  # noqa: BLE001 - report any download failure plainly
+        sys.exit(f"Could not download CFR ({e}). Compare will fall back to javap disassembly (--no-cfr).")
+    if sha(data) != CFR_SHA256:
+        sys.exit("Downloaded CFR does not match the pinned SHA-256; refusing to use it.")
+    tmp = dst + ".part"
+    with open(tmp, "wb") as f:
+        f.write(data)
+    os.replace(tmp, dst)
+    print(dst)
+
+
 def main():
-    ap = argparse.ArgumentParser()
+    if hasattr(sys.stdout, "reconfigure"):  # Windows consoles default to a legacy code page
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+        sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+    ap = argparse.ArgumentParser(description="Compare two JAR files and write report.html / report.md.")
     sub = ap.add_subparsers(dest="cmd", required=True)
-    c = sub.add_parser("compare"); c.add_argument("old"); c.add_argument("new")
-    c.add_argument("--out", required=True); c.add_argument("--cfr", help="CFR jar (optional; falls back to javap)")
-    r = sub.add_parser("render"); r.add_argument("dir"); r.add_argument("--summary")
+    f = sub.add_parser("fetch-cfr", help="download and verify the CFR decompiler (once)")
+    f.add_argument("--dest", help=f"where to store it (default: {default_cfr()})")
+    c = sub.add_parser("compare", help="compare OLD and NEW")
+    c.add_argument("old"); c.add_argument("new")
+    c.add_argument("--out", required=True)
+    g = c.add_mutually_exclusive_group()
+    g.add_argument("--cfr", help="CFR jar (default: the one fetch-cfr stored, if present)")
+    g.add_argument("--no-cfr", action="store_true", help="skip decompiling; show javap disassembly")
+    r = sub.add_parser("render", help="re-render report.html/.md, optionally adding summary.json")
+    r.add_argument("dir"); r.add_argument("--summary")
+    o = sub.add_parser("open", help="open report.html in the default browser")
+    o.add_argument("dir", help="report folder or report.html path")
     a = ap.parse_args()
-    compare(a) if a.cmd == "compare" else render_cmd(a)
+    {"fetch-cfr": fetch_cfr, "compare": compare, "render": render_cmd, "open": open_cmd}[a.cmd](a)
 
 
 if __name__ == "__main__":

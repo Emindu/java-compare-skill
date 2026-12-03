@@ -40,7 +40,9 @@ cp -r java-compare-skill/jar-compare ~/.claude/skills/        # personal
 # or: cp -r java-compare-skill/jar-compare .claude/skills/    # per project
 ```
 
-**Requirements:** Python 3.9+ and a JDK (`java`, `javap`). The CFR decompiler is downloaded on first use from its [official GitHub release](https://github.com/leibnitz27/cfr/releases/tag/0.152) and verified against a pinned SHA-256. Without it, the skill falls back to `javap` disassembly.
+On Windows, the personal skills folder is `%USERPROFILE%\.claude\skills\`.
+
+**Requirements:** Windows, macOS or Linux, with Python 3.9+ and a JDK (`java`, `javap` on PATH). The CFR decompiler is downloaded once by `fetch-cfr` from its [official GitHub release](https://github.com/leibnitz27/cfr/releases/tag/0.152), verified against a pinned SHA-256 and cached in `~/.cache/jar-compare/`. Without it, the skill falls back to `javap` disassembly.
 
 ## Use
 
@@ -48,18 +50,21 @@ Attach or point Claude at two JARs and ask, for example:
 
 > Compare app-2.3.0.jar with app-2.4.0.jar. Is it safe to upgrade?
 
-You can also run the script on its own, with no Claude involved:
+When it's done, Claude gives you the verdict and asks whether to open the interactive report in your browser.
+
+You can also run the script on its own, with no Claude involved. Use `py -3` on Windows and `python3` on macOS/Linux:
 
 ```bash
-python3 -I jar-compare/scripts/compare_jars.py compare old.jar new.jar --out out/ --cfr cfr.jar
-open out/report.html
+py -3 -I jar-compare/scripts/compare_jars.py fetch-cfr                          # once
+py -3 -I jar-compare/scripts/compare_jars.py compare old.jar new.jar --out out
+py -3 -I jar-compare/scripts/compare_jars.py open out                           # opens report.html
 ```
 
-To add a verdict yourself, write `summary.json` (`verdict`, `reason`, `summary`, `notable`) and run `compare_jars.py render out/ --summary summary.json`.
+To add a verdict yourself, write `summary.json` (`verdict`, `reason`, `summary`, `notable`) and run `compare_jars.py render out --summary out/summary.json`.
 
 ## Privacy
 
-- The script makes **no network calls**. It reads the two files and runs `javap` and CFR locally.
+- `compare`, `render` and `open` make **no network calls**. They read the two files and run `javap` and CFR locally. Only `fetch-cfr` touches the network, to download the decompiler itself.
 - `report.html` carries a strict Content-Security-Policy (`default-src 'none'`, `connect-src 'none'`), so opening it **cannot send anything anywhere**. It has no CDNs, fonts or trackers.
 - The skill tells Claude never to put JAR contents into web searches or online tools.
 - In Claude's cloud apps, files you attach are uploaded to your Claude workspace. For code that must never leave your machine, use the skill in **Claude Code** or the desktop app with a local folder.
@@ -71,10 +76,11 @@ Archive entries are never extracted using their own paths, which blocks zip-slip
 ## Tests
 
 ```bash
-python3 tests/run_tests.py --cfr path/to/cfr.jar   # or without --cfr for the javap fallback
+python3 tests/run_tests.py            # uses the cached CFR if fetch-cfr has run
+python3 tests/run_tests.py --no-cfr   # javap fallback
 ```
 
-The tests build two fixture JARs with known differences and check that each one is detected: the logic change, the rebuild-only class, the added and removed classes, breaking API, the manifest change, the nested dependency upgrade, the config diff, the CSP, verdict rendering and identical inputs.
+CI runs them on Windows, macOS and Linux. The tests build two fixture JARs with known differences and check that each one is detected: the logic change, the rebuild-only class, the added and removed classes, breaking API, the manifest change, the nested dependency upgrade, the config diff, the CSP, verdict rendering and identical inputs.
 
 ## License
 
