@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JAR Compare · app-1.0.jar → app-1.1.jar</title>
+<style>
+:root{--bg:#fbfbfa;--panel:#fff;--line:#e6e4df;--text:#1f1e1c;--dim:#6f6c66;--accent:#3b5bdb;
+--add:#e6f4ea;--addS:#b7e1c1;--del:#fce8e6;--delS:#f5b8b1;--hunk:#f1f0ec;--k:#a3245c;--s:#2a7a3b;--c:#8a877f;--n:#b35c00;--t:#2457a6;--a:#7a4cc2;
+--logic:#c2410c;--byte:#7a7a7a;--added:#15803d;--removed:#b91c1c;--res:#2457a6;--brk:#b91c1c}
+[data-theme=dark]{--bg:#161615;--panel:#1e1e1c;--line:#33322f;--text:#e8e6e1;--dim:#9a978f;--accent:#8ea2ff;
+--add:#16301f;--addS:#245c35;--del:#3a1d1b;--delS:#6e2c27;--hunk:#252523;--k:#ff8fb8;--s:#8fd19e;--c:#85827b;--n:#ffb46b;--t:#8ab4ff;--a:#c9a4ff;
+--logic:#fb923c;--byte:#a3a3a3;--added:#4ade80;--removed:#f87171;--res:#8ab4ff;--brk:#f87171}
+[hidden]{display:none!important}*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);display:flex;flex-direction:column}
+code,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px}
+header{display:flex;align-items:center;gap:14px;padding:10px 18px;border-bottom:1px solid var(--line);background:var(--panel)}
+header h1{font-size:15px;margin:0;font-weight:650;letter-spacing:.2px}
+header .files{color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pill{padding:3px 10px;border-radius:999px;font-weight:650;font-size:12px;white-space:nowrap;border:1px solid currentColor}
+.v-SAFE{color:var(--added)}.v-REVIEW{color:var(--logic)}.v-BREAKING{color:var(--brk)}
+.sp{flex:1}
+button{font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:4px 10px;cursor:pointer}
+button:hover{border-color:var(--dim)}button.on{background:var(--text);color:var(--panel);border-color:var(--text)}
+nav.tabs{display:flex;gap:2px;padding:0 18px;border-bottom:1px solid var(--line);background:var(--panel)}
+nav.tabs button{border:0;border-bottom:2px solid transparent;border-radius:0;padding:9px 12px;background:none;color:var(--dim)}
+nav.tabs button.on{color:var(--text);border-bottom-color:var(--accent);background:none}
+main{flex:1;min-height:0;display:flex}
+#changes aside{width:340px;min-width:240px;border-right:1px solid var(--line);display:flex;flex-direction:column;background:var(--panel)}
+#q{margin:12px 12px 8px;padding:7px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--text);font:inherit}
+.chips{display:flex;flex-wrap:wrap;gap:6px;padding:0 12px 10px;border-bottom:1px solid var(--line)}
+.chip{font-size:12px;padding:2px 9px;border-radius:999px}
+.chip b{font-weight:600;margin-left:3px;color:var(--dim)}.chip.on b{color:inherit}
+#list{overflow:auto;flex:1}
+.item{display:flex;align-items:center;gap:8px;padding:6px 12px;cursor:pointer;border-left:3px solid transparent}
+.item:hover{background:var(--hunk)}.item.sel{background:var(--hunk);border-left-color:var(--accent)}
+.badge{width:18px;height:18px;border-radius:4px;display:inline-grid;place-items:center;font:700 11px ui-monospace,monospace;color:#fff;flex:none}
+.b-logic{background:var(--logic)}.b-bytecode{background:var(--byte)}.b-added,.b-res-added{background:var(--added)}.b-removed,.b-res-removed{background:var(--removed)}.b-res-changed{background:var(--res)}
+.nm{flex:1;min-width:0}.nm .nn{display:block;font-weight:560;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nm .pp{display:block;font-size:11.5px;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.st{font:12px ui-monospace,monospace;white-space:nowrap}.st .a{color:var(--added)}.st .d{color:var(--removed)}
+.warn{color:var(--brk);font-weight:700}
+.group{padding:10px 12px 4px;font-size:11px;font-weight:650;text-transform:uppercase;letter-spacing:.6px;color:var(--dim)}
+#viewer{flex:1;min-width:0;display:flex;flex-direction:column}
+.vh{display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid var(--line);background:var(--panel);flex-wrap:wrap}
+.vh .vt{font-weight:650;word-break:break-all}.vh .vc{color:var(--dim);font-size:12px}
+.notice{margin:10px 16px 0;padding:8px 12px;border-radius:6px;border:1px solid var(--line);background:var(--panel);font-size:13px}
+.notice.brk{border-color:var(--brk)}.notice ul{margin:4px 0 0;padding-left:18px}
+.code{flex:1;overflow:auto;margin-top:10px;border-top:1px solid var(--line)}
+table.d{border-collapse:collapse;width:100%;table-layout:fixed}
+table.d td{padding:0 8px;vertical-align:top;white-space:pre-wrap;word-break:break-all;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px;line-height:1.55}
+td.ln{width:52px;text-align:right;color:var(--dim);user-select:none;padding-right:10px!important;font-size:11.5px!important}
+td.del{background:var(--del)}td.add{background:var(--add)}td.lnd{background:var(--del)}td.lna{background:var(--add)}
+td.emp{background:repeating-linear-gradient(135deg,transparent 0 6px,var(--hunk) 6px 7px)}
+td.sep{border-left:1px solid var(--line)}
+mark.x{background:var(--delS);color:inherit;border-radius:2px}td.add mark.x{background:var(--addS)}
+tr.fold td{background:var(--hunk);color:var(--dim);cursor:pointer;text-align:center;font-family:system-ui,sans-serif;font-size:12px;padding:3px}
+tr.fold:hover td{color:var(--text)}
+.tk{color:var(--k);font-weight:560}.ts{color:var(--s)}.tc{color:var(--c);font-style:italic}.tn{color:var(--n)}.tt{color:var(--t)}.ta{color:var(--a)}
+.empty{margin:auto;color:var(--dim);text-align:center;padding:40px}
+#report{overflow:auto;display:block}
+.wrap{max-width:1050px;margin:0 auto;padding:22px 24px 60px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin-bottom:16px}
+.card h2{font-size:15px;margin:0 0 10px}
+.verdict{display:flex;gap:12px;align-items:center;margin-bottom:10px}.verdict .pill{font-size:13px;padding:4px 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.stat{border:1px solid var(--line);border-radius:8px;padding:10px 12px;cursor:pointer}.stat:hover{border-color:var(--dim)}
+.stat .v{font-size:22px;font-weight:650}.stat .l{color:var(--dim);font-size:12px}
+table.t{border-collapse:collapse;width:100%}table.t th,table.t td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+table.t th{font-size:12px;color:var(--dim);font-weight:600}
+a.lnk{color:var(--accent);cursor:pointer;text-decoration:none}a.lnk:hover{text-decoration:underline}
+.muted{color:var(--dim)}.foot{color:var(--dim);font-size:12px;text-align:center;margin-top:24px}
+kbd{font:11px ui-monospace,monospace;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 4px}
+</style></head><body>
+<header><h1>JAR Compare</h1><span class="files mono" id="files"></span><span class="sp"></span><span id="vpill"></span>
+<button id="theme" title="Toggle light/dark theme">Theme</button></header>
+<nav class="tabs"><button data-tab="changes" class="on" id="tabC">Changes</button><button data-tab="report">Report</button></nav>
+<main id="changes"><aside><input id="q" placeholder="Filter by class or path…" autocomplete="off"><div class="chips" id="chips"></div><div id="list"></div></aside>
+<section id="viewer"><div class="empty">Select a file on the left.</div></section></main>
+<main id="report" hidden><div class="wrap" id="rep"></div></main>
+<script id="data" type="application/json">{"generated":"2026-12-03T18:19:16","decompiler":"CFR","old":{"file":"app-1.0.jar","size":2813,"sha256":"ed09ca2b2030ac8736d702f20cc6787256206249e8c98dc2621c8cc7723c091e","entries":10,"targets":{"21":4}},"new":{"file":"app-1.1.jar","size":2718,"sha256":"d0db25fac5df9a1634731c0ec952f4e3fd67bfe735f78de6a4a32f0d5ebc0cbe","entries":10,"targets":{"21":4}},"identical":false,"counts":{"logic":2,"bytecode":1,"added":1,"removed":1,"res-changed":4,"res-added":0,"res-removed":0,"breaking":2,"unchanged_entries":1},"breaking":[{"class":"com.acme.Calc","member":"public int sub(int, int);","id":"c69837d8aa0"},{"class":"com.acme.Util","member":"(entire public class removed)","id":"c8710db974e"}],"additions":[{"class":"com.acme.Calc","member":"public int mul(int, int);"},{"class":"com.acme.Calc","member":"public long sub(long, long);"}],"manifest":[{"key":"Implementation-Version","old":"1.0","new":"1.1"}],"dependencies":[{"artifact":"org.dep:dep","old":"1.0","new":"1.1"}],"nested":{"added":[],"removed":[],"changed":["lib/dep-1.0.jar  \u2192  lib/dep-1.1.jar"]},"entries":[{"id":"c69837d8aa0","kind":"class","cat":"logic","name":"com.acme.Calc","container":"","lang":"java","old":["package com.acme;","","public class Calc {","    public int add(int a, int b) {","        return a + b;","    }","","    public int sub(int a, int b) {","        return a - b;","    }","}"],"new":["package com.acme;","","public class Calc {","    public int add(int n, int n2) {","        if (n \u003c 0) {","            throw new IllegalArgumentException();","        }","        return n + n2;","    }","","    public long sub(long l, long l2) {","        return l - l2;","    }","","    public int mul(int n, int n2) {","        return n * n2;","    }","}"],"rows":[["=",1,1],["=",2,2],["=",3,3],["~",4,4],["~",5,5],["+",0,6],["+",0,7],["+",0,8],["=",6,9],["=",7,10],["~",8,11],["~",9,12],["+",0,13],["+",0,14],["+",0,15],["+",0,16],["=",10,17],["=",11,18]],"plus":11,"minus":4,"members":1,"breaking":["Calc: public int sub(int, int);"],"java":["21","21"],"note":null},{"id":"c36a3b28b12","kind":"class","cat":"added","name":"com.acme.Helper","container":"","lang":"java","old":null,"new":["package com.acme;","","public class Helper {","    public static void run() {","    }","}"],"rows":[["+",0,1],["+",0,2],["+",0,3],["+",0,4],["+",0,5],["+",0,6]],"plus":6,"minus":0,"members":1,"breaking":[],"java":["?","21"],"note":null},{"id":"c50a94cbf63","kind":"class","cat":"bytecode","name":"com.acme.Same","container":"","lang":"java","old":["package com.acme;","","public class Same {","    public int x() {","        int y = 3;","        return y * 2;","    }","}"],"new":["package com.acme;","","public class Same {","    public int x() {","        int n = 3;","        return n * 2;","    }","}"],"rows":[["=",1,1],["=",2,2],["=",3,3],["=",4,4],["~",5,5],["~",6,6],["=",7,7],["=",8,8]],"plus":2,"minus":2,"members":1,"breaking":[],"java":["21","21"],"note":null},{"id":"c8710db974e","kind":"class","cat":"removed","name":"com.acme.Util","container":"","lang":"java","old":["package com.acme;","","public class Util {","    public static String hi() {","        return \"hi\";","    }","}"],"new":null,"rows":[["-",1,0],["-",2,0],["-",3,0],["-",4,0],["-",5,0],["-",6,0],["-",7,0]],"plus":0,"minus":7,"members":1,"breaking":["(entire public class removed)"],"java":["21","?"],"note":null},{"id":"c9cce7831b2","kind":"class","cat":"logic","name":"org.dep.Dep","container":"lib/dep-1.0.jar \u2192 dep-1.1.jar","lang":"java","old":["package org.dep;","","public class Dep {","    public static int v() {","        return 1;","    }","}"],"new":["package org.dep;","","public class Dep {","    public static int v() {","        return 2;","    }","}"],"rows":[["=",1,1],["=",2,2],["=",3,3],["=",4,4],["~",5,5],["=",6,6],["=",7,7]],"plus":1,"minus":1,"members":1,"breaking":[],"java":["21","21"],"note":null},{"id":"ra4c530f21d","kind":"resource","cat":"res-changed","name":"META-INF/MANIFEST.MF","container":"","lang":"text","old":["Manifest-Version: 1.0","Implementation-Version: 1.0","Main-Class: com.acme.Calc","Created-By: 21.0.13.1 (Ubuntu)",""],"new":["Manifest-Version: 1.0","Implementation-Version: 1.1","Main-Class: com.acme.Calc","Created-By: 21.0.13.1 (Ubuntu)",""],"rows":[["=",1,1],["~",2,2],["=",3,3],["=",4,4],["=",5,5]],"plus":1,"minus":1,"breaking":[],"members":1,"java":null,"note":null},{"id":"r763a89c2f6","kind":"resource","cat":"res-changed","name":"config.properties","container":"","lang":"text","old":["mode=fast","timeout=30"],"new":["mode=safe","timeout=30"],"rows":[["~",1,1],["=",2,2]],"plus":1,"minus":1,"breaking":[],"members":1,"java":null,"note":null},{"id":"r30d217a79e","kind":"resource","cat":"res-changed","name":"lib/dep.jar!/META-INF/maven/org.dep/dep/pom.properties","container":"","lang":"text","old":["groupId=org.dep","artifactId=dep","version=1.0"],"new":["groupId=org.dep","artifactId=dep","version=1.1"],"rows":[["=",1,1],["=",2,2],["~",3,3]],"plus":1,"minus":1,"breaking":[],"members":1,"java":null,"note":null},{"id":"rab211233b6","kind":"resource","cat":"res-changed","name":"logo.png","container":"","lang":"text","old":null,"new":null,"rows":null,"plus":0,"minus":0,"breaking":[],"members":1,"java":null,"note":"Binary file: 100 \u2192 200 bytes \u00b7 SHA-256 5df9a28098db\u2026 \u2192 8c5281b7e204\u2026"}],"analysis":{"verdict":"BREAKING","reason":"Calc.sub(int,int) and class Util were removed; callers built against 1.0 will fail at runtime.","summary":"Release 1.1 changes Calc's public API: sub now takes and returns long, and add rejects negative input with IllegalArgumentException. Util was removed and Helper added; the bundled org.dep:dep library moved from 1.0 to 1.1. config.properties switches mode from fast to safe. Same was only rebuilt.","notable":["Calc.add now throws IllegalArgumentException when a \u003c 0","Calc.sub signature int \u2192 long (binary-incompatible)","Default mode changed fast \u2192 safe in config.properties","org.dep.Dep.v() now returns 2 instead of 1"]}}</script>
+<script>
+(function(){
+"use strict";
+const D=JSON.parse(document.getElementById('data').textContent);
+const $=(s,e=document)=>e.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const CAT={logic:['M','Modified (logic)'],bytecode:['B','Bytecode only'],added:['A','Added class'],removed:['D','Removed class'],
+ 'res-changed':['R','Resource changed'],'res-added':['A','Resource added'],'res-removed':['D','Resource removed']};
+const ORDER=['logic','removed','added','bytecode','res-changed','res-added','res-removed'];
+const FILTERS=[['all','All',e=>true],['breaking','Breaking',e=>e.breaking.length],['logic','Logic',e=>e.cat==='logic'],
+ ['added','Added',e=>e.cat==='added'],['removed','Removed',e=>e.cat==='removed'],['bytecode','Bytecode only',e=>e.cat==='bytecode'],
+ ['res','Resources',e=>e.kind==='resource']];
+let filter='all',query='',cur=null,split=store.get('jc.split')!=='0',full=false,opened=new Set();
+const byId={};D.entries.forEach(e=>byId[e.id]=e);
+D.entries.sort((a,b)=>ORDER.indexOf(a.cat)-ORDER.indexOf(b.cat)||a.name.localeCompare(b.name));
+
+// theme
+const prefersDark=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches;
+function setTheme(t){document.documentElement.dataset.theme=t;store.set('jc.theme',t)}
+setTheme(store.get('jc.theme')||(prefersDark?'dark':'light'));
+$('#theme').onclick=()=>setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');
+
+// header
+$('#files').textContent=D.old.file+'  →  '+D.new.file;
+const an=D.analysis;
+const vText=an?an.verdict:('Risk: '+({HIGH:'High',MEDIUM:'Medium',LOW:'Low'})[risk()]);
+const vCls=an?('v-'+an.verdict.split(' ')[0]):({HIGH:'v-BREAKING',MEDIUM:'v-REVIEW',LOW:'v-SAFE'})[risk()];
+$('#vpill').innerHTML='<span class="pill '+vCls+'" title="'+esc(an?an.reason:'Automated estimate; no analyst verdict yet')+'">'+esc(vText)+'</span>';
+function risk(){const c=D.counts;return c.breaking?'HIGH':(c.logic||c.removed||D.dependencies.length)?'MEDIUM':'LOW'}
+$('#tabC').textContent='Changes ('+D.entries.length+')';
+
+// tabs
+document.querySelectorAll('nav.tabs button').forEach(b=>b.onclick=()=>tab(b.dataset.tab));
+function tab(t){document.querySelectorAll('nav.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));
+ $('#changes').hidden=t!=='changes';$('#report').hidden=t!=='report'}
+
+// sidebar
+function visible(){const f=FILTERS.find(x=>x[0]===filter)[2];const q=query.toLowerCase();
+ return D.entries.filter(e=>f(e)&&(!q||(e.name+' '+e.container).toLowerCase().includes(q)))}
+function chips(){$('#chips').innerHTML=FILTERS.map(([k,l,f])=>{const n=D.entries.filter(f).length;
+ return (n||k==='all')?'<button class="chip'+(k===filter?' on':'')+'" data-f="'+k+'">'+l+'<b>'+n+'</b></button>':''}).join('');
+ document.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{filter=b.dataset.f;chips();list()})}
+function list(){const v=visible();let html='',last=null;
+ for(const e of v){const g=e.kind==='resource'?'Resources':CAT[e.cat][1].replace(' class','')+(e.kind==='class'?' classes':'');
+  if(g!==last){html+='<div class="group">'+esc(g)+'</div>';last=g}
+  const nm=e.kind==='class'?e.name.split('.').pop():e.name.split('/').pop();
+  const pth=e.kind==='class'?e.name.split('.').slice(0,-1).join('.')+(e.container?'  ·  '+e.container:''):e.name;
+  html+='<div class="item'+(cur&&cur.id===e.id?' sel':'')+'" data-id="'+e.id+'"><span class="badge b-'+e.cat+'">'+CAT[e.cat][0]+'</span>'+
+   '<span class="nm"><span class="nn">'+esc(nm)+(e.breaking.length?' <span class="warn" title="Breaking API change">⚠</span>':'')+'</span><span class="pp">'+esc(pth||'(default package)')+'</span></span>'+
+   '<span class="st">'+(e.rows&&(e.plus||e.minus||e.cat!=='bytecode')?'<span class="a">+'+e.plus+'</span> <span class="d">−'+e.minus+'</span>':'')+'</span></div>'}
+ $('#list').innerHTML=html||'<div class="empty">No matches.</div>';
+ document.querySelectorAll('.item').forEach(d=>d.onclick=()=>open(d.dataset.id))}
+$('#q').oninput=e=>{query=e.target.value;list()};
+
+// syntax highlighting
+const KW=new Set('abstract assert boolean break byte case catch char class const continue default do double else enum extends final finally float for goto if implements import instanceof int interface long native new package private protected public return short static strictfp super switch synchronized this throw throws transient try void volatile while var record sealed permits yield true false null'.split(' '));
+const TOK=/(\/\/.*$|\/\*.*?(?:\*\/|$)|^\s*\*.*$)|("(?:[^"\\]|\\.)*"?|'(?:[^'\\]|\\.)*'?)|(@[A-Za-z_][\w.]*)|\b(0x[0-9a-fA-F_]+[lL]?|\d[\d_]*(?:\.\d+)?[lLfFdD]?)\b|([A-Za-z_$][\w$]*)/g;
+function hl(s,lang){if(lang!=='java'||s.length>2000)return esc(s);let o='',last=0,m;TOK.lastIndex=0;
+ while((m=TOK.exec(s))){o+=esc(s.slice(last,m.index));const t=m[0];
+  o+=m[1]?'<span class="tc">'+esc(t)+'</span>':m[2]?'<span class="ts">'+esc(t)+'</span>':m[3]?'<span class="ta">'+esc(t)+'</span>':
+     m[4]?'<span class="tn">'+t+'</span>':KW.has(t)?'<span class="tk">'+t+'</span>':/^[A-Z]/.test(t)?'<span class="tt">'+esc(t)+'</span>':esc(t);
+  last=TOK.lastIndex}
+ return o+esc(s.slice(last))}
+function pair(a,b,lang){let p=0;const n=Math.min(a.length,b.length);while(p<n&&a[p]===b[p])p++;
+ let s=0;while(s<n-p&&a[a.length-1-s]===b[b.length-1-s])s++;
+ while(p>0&&/\w/.test(a[p-1]))p--;
+ const f=(x)=>{const mid=x.slice(p,x.length-s);return hl(x.slice(0,p),lang)+(mid?'<mark class="x">'+hl(mid,lang)+'</mark>':'')+hl(x.slice(x.length-s),lang)};
+ return (a.trim()===b.trim()||!a.trim()||!b.trim())?[hl(a,lang),hl(b,lang)]:[f(a),f(b)]}
+
+// viewer
+function open(id,push){const e=byId[id];if(!e)return;cur=e;full=false;opened=new Set();
+ document.querySelectorAll('.item').forEach(d=>d.classList.toggle('sel',d.dataset.id===id));
+ const it=document.querySelector('.item.sel');if(it)it.scrollIntoView({block:'nearest'});
+ if(push!==false)history.replaceState(null,'','#'+id);tab('changes');draw()}
+function draw(){const e=cur,v=$('#viewer');
+ let h='<div class="vh"><span class="badge b-'+e.cat+'">'+CAT[e.cat][0]+'</span><span class="vt mono">'+esc(e.name)+'</span>'+
+  (e.container?'<span class="vc">in '+esc(e.container)+'</span>':'')+'<span class="vc">'+CAT[e.cat][1]+'</span>'+
+  (e.rows?'<span class="st"><span class="a">+'+e.plus+'</span> <span class="d">−'+e.minus+'</span></span>':'')+
+  (e.java&&e.java[0]!==e.java[1]&&e.java[0]!=='?'&&e.java[1]!=='?'?'<span class="vc">Java '+e.java[0]+' → '+e.java[1]+'</span>':'')+
+  '<span class="sp"></span>'+(e.rows&&e.old&&e.new?'<button id="bs" class="'+(split?'on':'')+'">Split</button><button id="bu" class="'+(split?'':'on')+'">Unified</button><button id="bf" class="'+(full?'on':'')+'">Full file</button>':'')+
+  '<button id="bp" title="Previous (k)">↑</button><button id="bn" title="Next (j)">↓</button></div>';
+ if(e.breaking.length)h+='<div class="notice brk"><b class="warn">⚠ Breaking API change</b> — callers compiled against the old JAR may fail:<ul>'+e.breaking.map(x=>'<li><code>'+esc(x)+'</code></li>').join('')+'</ul></div>';
+ if(e.cat==='bytecode')h+='<div class="notice">The class file changed but its bytecode instructions are identical — only debug info, variable names or constant ordering differ (a rebuild). '+(e.plus||e.minus?'Differences below are decompiler artefacts.':'The decompiled source is identical.')+'</div>';
+ if(e.lang==='javap')h+='<div class="notice">No decompiler was available, so this shows <code>javap</code> disassembly instead of Java source.</div>';
+ if(e.note)h+='<div class="notice">'+esc(e.note)+'</div>';
+ h+='<div class="code">'+(e.rows?table(e):'')+'</div>';v.innerHTML=h;
+ const b=(id,f)=>{const x=$('#'+id);if(x)x.onclick=f};
+ b('bs',()=>{split=true;store.set('jc.split','1');draw()});b('bu',()=>{split=false;store.set('jc.split','0');draw()});
+ b('bf',()=>{full=!full;draw()});b('bp',()=>step(-1));b('bn',()=>step(1));
+ v.querySelectorAll('tr.fold').forEach(r=>r.onclick=()=>{opened.add(+r.dataset.s);draw()})}
+function table(e){const R=e.rows,O=e.old||[],N=e.new||[],L=e.lang,C=4,n=R.length;
+ const one=!e.old||!e.new; // added/removed: show whole file
+ const show=new Uint8Array(n);
+ if(full||one||!R.some(r=>r[0]!=='='))show.fill(1);else{for(let i=0;i<n;i++)if(R[i][0]!=='=')for(let j=Math.max(0,i-C);j<=Math.min(n-1,i+C);j++)show[j]=1}
+ let h='<table class="d">'+(split&&!one?'<colgroup><col style="width:52px"><col><col style="width:52px"><col></colgroup>':(one?'<colgroup><col style="width:52px"><col></colgroup>':'<colgroup><col style="width:52px"><col style="width:52px"><col></colgroup>'));
+ let i=0;
+ while(i<n){
+  if(!show[i]){let j=i;while(j<n&&!show[j])j++;
+   if(opened.has(i)){for(let k=i;k<j;k++)h+=row(R[k]);}else h+='<tr class="fold" data-s="'+i+'"><td colspan="4">⋯ Show '+(j-i)+' unchanged line'+(j-i>1?'s':'')+'</td></tr>';
+   i=j;continue}
+  h+=row(R[i]);i++}
+ return h+'</table>';
+ function row(r){const [op,a,b]=r,x=a?O[a-1]:'',y=b?N[b-1]:'';
+  if(split&&!one){
+   if(op==='=')return '<tr><td class="ln">'+a+'</td><td>'+hl(x,L)+'</td><td class="ln sep">'+b+'</td><td>'+hl(y,L)+'</td></tr>';
+   if(op==='~'){const [p,q]=pair(x,y,L);return '<tr><td class="ln lnd">'+a+'</td><td class="del">'+p+'</td><td class="ln lna sep">'+b+'</td><td class="add">'+q+'</td></tr>'}
+   if(op==='-')return '<tr><td class="ln lnd">'+a+'</td><td class="del">'+hl(x,L)+'</td><td class="ln emp sep"></td><td class="emp"></td></tr>';
+   return '<tr><td class="ln emp"></td><td class="emp"></td><td class="ln lna sep">'+b+'</td><td class="add">'+hl(y,L)+'</td></tr>'}
+  if(one)return op==='-'?'<tr><td class="ln lnd">'+a+'</td><td class="del">'+hl(x,L)+'</td></tr>':'<tr><td class="ln lna">'+b+'</td><td class="add">'+hl(y,L)+'</td></tr>';
+  if(op==='=')return '<tr><td class="ln">'+a+'</td><td class="ln">'+b+'</td><td>'+hl(x,L)+'</td></tr>';
+  if(op==='~'){const [p,q]=pair(x,y,L);return '<tr><td class="ln lnd">'+a+'</td><td class="ln lnd"></td><td class="del">'+p+'</td></tr><tr><td class="ln lna"></td><td class="ln lna">'+b+'</td><td class="add">'+q+'</td></tr>'}
+  if(op==='-')return '<tr><td class="ln lnd">'+a+'</td><td class="ln lnd"></td><td class="del">'+hl(x,L)+'</td></tr>';
+  return '<tr><td class="ln lna"></td><td class="ln lna">'+b+'</td><td class="add">'+hl(y,L)+'</td></tr>'}}
+function step(d){const v=visible();if(!v.length)return;let i=cur?v.findIndex(e=>e.id===cur.id):-1;i=Math.max(0,Math.min(v.length-1,i+d));open(v[i].id)}
+document.addEventListener('keydown',ev=>{if(ev.target.tagName==='INPUT')return;if(ev.key==='j')step(1);else if(ev.key==='k')step(-1);else if(ev.key==='/'){ev.preventDefault();$('#q').focus()}});
+
+// report tab
+function report(){const c=D.counts,o=D.old,n=D.new;
+ const t=(rows,cols)=>rows.length?'<table class="t"><tr>'+cols.map(c=>'<th>'+c[0]+'</th>').join('')+'</tr>'+rows.map(r=>'<tr>'+cols.map(c=>'<td>'+c[1](r)+'</td>').join('')+'</tr>').join('')+'</table>':'<p class="muted">None.</p>';
+ const lst=a=>a.length?'<ul>'+a.map(x=>'<li><code>'+esc(x)+'</code></li>').join('')+'</ul>':'<p class="muted">None.</p>';
+ const link=(id,txt)=>'<a class="lnk" data-go="'+id+'">'+esc(txt)+'</a>';
+ const tg=d=>Object.keys(d).sort().map(k=>'Java '+k+': '+d[k]).join(', ')||'–';
+ let h='<div class="card"><div class="verdict"><span class="pill '+vCls+'">'+esc(vText)+'</span>'+(an?'<span>'+esc(an.reason)+'</span>':'<span class="muted">Automated estimate. No written verdict yet.</span>')+'</div>'+
+  (an&&an.summary?'<p>'+esc(an.summary)+'</p>':'')+(an&&an.notable&&an.notable.length?'<b>Notable changes</b><ul>'+an.notable.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'')+'</div>';
+ const st=[['logic',c.logic,'Logic changes'],['breaking',c.breaking,'Breaking API'],['added',c.added,'Classes added'],['removed',c.removed,'Classes removed'],['bytecode',c.bytecode,'Bytecode only'],['res',c['res-changed']+c['res-added']+c['res-removed'],'Resources'],['all',c.unchanged_entries,'Unchanged entries']];
+ h+='<div class="card"><h2>At a glance</h2><div class="grid">'+st.map(s=>'<div class="stat" data-f="'+s[0]+'"><div class="v">'+s[1]+'</div><div class="l">'+s[2]+'</div></div>').join('')+'</div></div>';
+ h+='<div class="card"><h2>Breaking API changes</h2>'+t(D.breaking,[['Class',r=>link(r.id,r.class)],['Removed / changed member',r=>'<code>'+esc(r.member)+'</code>']])+'</div>';
+ h+='<div class="card"><h2>New public API</h2>'+t(D.additions,[['Class',r=>'<code>'+esc(r.class)+'</code>'],['Member',r=>'<code>'+esc(r.member)+'</code>']])+'</div>';
+ h+='<div class="card"><h2>Build metadata</h2><b>Manifest</b>'+t(D.manifest,[['Key',r=>'<code>'+esc(r.key)+'</code>'],['Old',r=>esc(r.old||'–')],['New',r=>esc(r.new||'–')]])+
+  '<br><b>Bundled dependency versions</b>'+t(D.dependencies,[['Artifact',r=>'<code>'+esc(r.artifact)+'</code>'],['Old',r=>esc(r.old||'–')],['New',r=>esc(r.new||'–')]])+
+  '<p><b>Class file targets</b> — old: '+tg(o.targets)+' · new: '+tg(n.targets)+'</p></div>';
+ h+='<div class="card"><h2>Nested JARs</h2><b>Changed</b>'+lst(D.nested.changed)+'<b>Added</b>'+lst(D.nested.added)+'<b>Removed</b>'+lst(D.nested.removed)+'</div>';
+ h+='<div class="card"><h2>Files and integrity</h2>'+t([['File',o.file,n.file],['Size',o.size.toLocaleString()+' bytes',n.size.toLocaleString()+' bytes'],['Entries',o.entries,n.entries],['SHA-256',o.sha256,n.sha256]],[['',r=>r[0]],['Old',r=>'<code>'+esc(r[1])+'</code>'],['New',r=>'<code>'+esc(r[2])+'</code>']])+
+  '<p class="muted">Generated '+esc(D.generated)+' · Decompiler: '+esc(D.decompiler)+'</p></div>';
+ h+='<p class="foot">Analysis ran locally. This page cannot make network requests (blocked by its Content-Security-Policy). Keys: <kbd>j</kbd>/<kbd>k</kbd> next/previous file, <kbd>/</kbd> search.</p>';
+ $('#rep').innerHTML=h;
+ document.querySelectorAll('[data-go]').forEach(a=>a.onclick=()=>open(a.dataset.go));
+ document.querySelectorAll('.stat').forEach(s=>s.onclick=()=>{filter=s.dataset.f;chips();list();tab('changes');const v=visible();if(v.length)open(v[0].id)})}
+
+chips();list();report();
+const start=location.hash.slice(1);
+if(byId[start])open(start,false);else if(D.entries.length){const f=D.entries.find(e=>e.breaking.length)||D.entries[0];open(f.id,false)}
+else{$('#viewer').innerHTML='<div class="empty">'+(D.identical?'The two files are byte-for-byte identical.':'No differences found.')+'</div>'}
+if(an)tab('report');
+})();
+</script></body></html>

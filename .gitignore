@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+cfr.jar
+out/
+*.zip
+.DS_Store
