@@ -6,7 +6,7 @@
   python -I compare_jars.py render DIR [--summary summary.json]
   python -I compare_jars.py open DIR                        # open report.html in the browser
 
-Works on Windows, macOS and Linux (Python 3.9+, JDK on PATH).
+Works on Windows, macOS and Linux (Python 3.10+, JDK on PATH).
 
 `compare` writes DIR/report.json (all data incl. decompiled sources), DIR/report.html
 (self-contained viewer) and DIR/report.md. `render` rebuilds the HTML and Markdown from

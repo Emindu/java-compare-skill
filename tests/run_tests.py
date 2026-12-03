@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """End-to-end test: build fixture JARs, compare them, check every planted change is detected.
 
-Cross-platform (Windows, macOS, Linux). Needs Python 3.9+ and a JDK (javac, javap) on PATH.
+Cross-platform (Windows, macOS, Linux). Needs Python 3.10+ and a JDK (javac, javap) on PATH.
 Usage: python tests/run_tests.py [--cfr path/to/cfr.jar | --no-cfr]
 """
 import argparse, io, json, os, shutil, subprocess, sys, tempfile, zipfile

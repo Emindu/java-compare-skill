@@ -42,7 +42,7 @@ cp -r java-compare-skill/jar-compare ~/.claude/skills/        # personal
 
 On Windows, the personal skills folder is `%USERPROFILE%\.claude\skills\`.
 
-**Requirements:** Windows, macOS or Linux, with Python 3.9+ and a JDK (`java`, `javap` on PATH). The CFR decompiler is downloaded once by `fetch-cfr` from its [official GitHub release](https://github.com/leibnitz27/cfr/releases/tag/0.152), verified against a pinned SHA-256 and cached in `~/.cache/jar-compare/`. Without it, the skill falls back to `javap` disassembly.
+**Requirements:** Windows, macOS or Linux, with Python 3.10+ and a JDK (`java`, `javap` on PATH). The CFR decompiler is downloaded once by `fetch-cfr` from its [official GitHub release](https://github.com/leibnitz27/cfr/releases/tag/0.152), verified against a pinned SHA-256 and cached in `~/.cache/jar-compare/`. Without it, the skill falls back to `javap` disassembly.
 
 ## Use
 

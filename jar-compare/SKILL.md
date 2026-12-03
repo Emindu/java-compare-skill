@@ -24,7 +24,7 @@ Commands below use `PY` for the Python launcher and `$SKILL_DIR` for this skill'
 
 The script is at `$SKILL_DIR/scripts/compare_jars.py`. Always run it with `-I`. All of its file handling is UTF-8 on every OS, so you don't need `-X utf8` or code-page workarounds.
 
-1. **Check prerequisites.** `PY --version` must be 3.9 or newer, and `javap -version` must work (it needs a JDK, not just a JRE). If `javap` is missing, ask the user to install a JDK (e.g. Temurin 17+) and put its `bin` folder on PATH.
+1. **Check prerequisites.** `PY --version` must be 3.10 or newer, and `javap -version` must work (it needs a JDK, not just a JRE). If `javap` is missing, ask the user to install a JDK (e.g. Temurin 17+) and put its `bin` folder on PATH.
 
 2. **Stage the inputs.** Work out which file is OLD and which is NEW (ask if the names and versions don't make it clear). Treat both as untrusted and never run code from them. You can compare them where they are; the script only reads them.
 
